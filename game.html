@@ -9,14 +9,14 @@ header{text-align:center;padding:10px 10px 4px}h1{margin:0;color:#5e101c;font-si
 #hud{display:flex;justify-content:space-between;gap:6px;padding:8px 14px;font-weight:bold;color:#5e101c;background:#fbf0dc;border-block:1px solid #e8d5ae;font-size:15px}
 #bar{height:12px;background:#eadfc6}#fill{height:100%;width:0;background:linear-gradient(90deg,#a87b24,#e25563);transition:width .2s}
 canvas{display:block;width:100%;height:auto;aspect-ratio:540/390;touch-action:none;image-rendering:pixelated;background:#5c94fc}
-#panel{position:relative;padding:10px 14px 64px;text-align:center;min-height:230px;overflow:visible;line-height:1.45;color:#40291f;background:#fdf9ee}
+#panel{position:relative;padding:10px 14px 64px;text-align:center;height:320px;overflow:hidden;line-height:1.45;color:#40291f;background:#fdf9ee}
 #panel>button:only-child{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;padding:11px 18px;font-size:16px;max-width:100%;background:#5e101c;color:#fdf9ee;box-shadow:0 4px 0 #2c060d}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #2c060d}button.gold{background:#a87b24;box-shadow:0 4px 0 #6d4f12}
 .pick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px}.pick button{background:#fff;color:#5e101c;border:2px solid #c9a44f;box-shadow:none;border-radius:18px}
 .face{font-size:42px;display:block}.controls{display:flex;gap:12px;padding:0 14px 16px;height:76px;align-items:center}.controls button{flex:1;padding:16px;font-size:19px}
 #msg{text-align:center;min-height:24px;font-style:italic;color:#5e101c;padding:0 10px}small{color:#7d675a}
-.story{font-size:18px;color:#40291f}.story b{color:#5e101c}
+.story{font-size:16px;color:#40291f}.story b{color:#5e101c}
 </style></head><body><div class="wrap"><div class="card">
 <header><h1>Late for the Wedding</h1><p class="sub">Megha weds Afzal · a very punctual love story</p></header>
 <div id="hud"><span id="level">Level 1</span><span id="score">₹300</span><span id="timer">⏰ 45</span><span id="speed"></span><button id="musicBtn" onclick="toggleMusic()" style="padding:4px 10px;font-size:15px;box-shadow:none">🔊</button></div>
