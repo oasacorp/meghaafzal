@@ -1570,14 +1570,66 @@
     $("chaptersBtn").addEventListener("click", function () { W.Audio.sfxClick(); openChaptersModal(); });
     $("guideBtn").addEventListener("click", function () { W.Audio.sfxClick(); openGuideModal(); });
     $("pauseBtn").addEventListener("click", function () { W.Audio.sfxClick(); togglePause(); });
+    // fullscreen toggle + auto-fullscreen on mobile tap
+    let userExitedFullscreen = false;
+    function getFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function requestGameFullscreen() {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!fn || getFullscreenEl()) return;
+      try {
+        const res = fn.call(el, { navigationUI: "hide" });
+        if (res && typeof res.catch === "function") res.catch(function () {});
+      } catch (e) {
+        try {
+          const res2 = fn.call(el);
+          if (res2 && typeof res2.catch === "function") res2.catch(function () {});
+        } catch (e2) {}
+      }
+    }
+    function exitGameFullscreen() {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!fn || !getFullscreenEl()) return;
+      try {
+        const res = fn.call(document);
+        if (res && typeof res.catch === "function") res.catch(function () {});
+      } catch (e) {}
+    }
+    function syncFsBtn() {
+      const active = !!getFullscreenEl();
+      const btn = $("fsBtn");
+      if (!btn) return;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+      btn.title = active ? "Exit fullscreen" : "Fullscreen";
+    }
+    document.addEventListener("fullscreenchange", syncFsBtn);
+    document.addEventListener("webkitfullscreenchange", syncFsBtn);
+    syncFsBtn();
+
     $("fsBtn").addEventListener("click", function () {
       W.Audio.sfxClick();
-      if (!document.fullscreenElement) {
-        (document.documentElement.requestFullscreen || function () {}).call(document.documentElement).catch(function () {});
+      if (!getFullscreenEl()) {
+        userExitedFullscreen = false;
+        requestGameFullscreen();
       } else {
-        (document.exitFullscreen || function () {}).call(document).catch(function () {});
+        userExitedFullscreen = true;
+        exitGameFullscreen();
       }
     });
+
+    function maybeAutoFullscreen(e) {
+      if (userExitedFullscreen || getFullscreenEl()) return;
+      const isMobile = window.innerWidth < 900 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      if (!isMobile) return;
+      const target = e && e.target;
+      if (target && target.closest && target.closest("input, textarea, select, a, #fsBtn")) return;
+      requestGameFullscreen();
+    }
+    window.addEventListener("pointerdown", maybeAutoFullscreen);
+    window.addEventListener("click", maybeAutoFullscreen);
 
     // touch buttons
     const jumpBtn = $("jumpBtn");

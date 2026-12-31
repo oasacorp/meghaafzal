@@ -1011,6 +1011,19 @@ body {
 }
 
 /* mobile fullscreen */
+html:fullscreen,
+html:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  background: #24040a;
+}
+
+.icon-btn.is-active {
+  background: var(--maroon);
+  color: var(--paper);
+  border-color: var(--maroon);
+}
+
 @media (max-width: 520px) {
   body {
     padding: 0;
