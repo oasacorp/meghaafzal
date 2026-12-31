@@ -504,18 +504,98 @@
       drawMarigoldGarland(ctx, 36, gy - 150, CW - 36, gy - 150, 22, 14);
       drawSignBoard(ctx, cx, gy - 178, "ANAMALA · MAYOON MORNING", "#9a3412");
 
-      // water guns
-      [78, 164, 256, 342].forEach(function (x, i) {
-        const b = Math.abs(Math.sin(t * 0.18 + i)) * 8;
-        drawMiniChar(ctx, x, gy + 2 - b, i % 2 ? "Afzal" : "Megha", 0.94, false, t * 0.25, i % 2 === 1, "mayoon");
-        const dir = i % 2 === 0 ? 1 : -1;
-        ctx.strokeStyle = ["#38bdf8", "#ec4899", "#22c55e", "#facc15"][i];
-        ctx.lineWidth = 3.5; ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.moveTo(x + dir * 20, gy - 46 - b);
-        ctx.quadraticCurveTo(x + dir * 56, gy - 82 - Math.sin(t * 0.25 + i) * 14, x + dir * 88, gy - 36);
-        ctx.stroke(); ctx.setLineDash([]);
-      });
+      // couple on the sides while toddler and baby splash colour
+      const b1 = Math.abs(Math.sin(t * 0.16)) * 7;
+      const b2 = Math.abs(Math.sin(t * 0.16 + 1.4)) * 7;
+      drawMiniChar(ctx, 64, gy + 2 - b1, "Megha", 0.96, false, t * 0.22, false, "mayoon");
+      drawMiniChar(ctx, CW - 64, gy + 2 - b2, "Afzal", 0.96, false, t * 0.22, true, "mayoon");
+
+      // toddler with water gun
+      const todX = cx - 48 + Math.sin(t * 0.08) * 26;
+      const todHop = Math.abs(Math.sin(t * 0.28)) * 7;
+      const todDir = Math.cos(t * 0.08) >= 0 ? 1 : -1;
+      ctx.save();
+      ctx.translate(todX, gy + 4 - todHop);
+      ctx.scale(todDir, 1);
+      // turquoise kurta
+      ctx.fillStyle = "#1ca9a0"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.8;
+      roundRect(ctx, -10, -32, 20, 20, 5); ctx.fill(); ctx.stroke();
+      px(ctx, -9, -15, 18, 3, "#facc15");
+      // running legs
+      const tSw = Math.sin(t * 0.38) * 6;
+      ctx.strokeStyle = "#f6ba8a"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(-4 - tSw, -2); ctx.moveTo(4, -12); ctx.lineTo(4 + tSw, -2); ctx.stroke();
+      // toddler head
+      ctx.fillStyle = "#f6ba8a"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, -42, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#2a150b";
+      ctx.beginPath(); ctx.arc(-1, -46, 11, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      ctx.fillStyle = "#facc15"; // haldi smear
+      ctx.beginPath(); ctx.arc(5, -39, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1c1008"; ctx.beginPath(); ctx.arc(4.5, -43, 1.8, 0, Math.PI * 2); ctx.fill();
+      // water gun and spray
+      ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.5;
+      roundRect(ctx, 8, -30, 18, 8, 3); ctx.fill(); ctx.stroke();
+      px(ctx, 10, -24, 5, 7, "#ec4899");
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(26, -27);
+      ctx.quadraticCurveTo(56, -54 - Math.sin(t * 0.25) * 10, 86, -24);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+
+      // baby sitting on a mat splashing haldi
+      const babyX = cx + 48;
+      const babyBob = Math.sin(t * 0.2) * 2.5;
+      // mat
+      ctx.fillStyle = "#ec4899";
+      ctx.beginPath(); ctx.ellipse(babyX, gy + 6, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save();
+      ctx.translate(babyX, gy + 4);
+      // yellow onesie
+      ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.8;
+      roundRect(ctx, -10, -20, 20, 18, 8); ctx.fill(); ctx.stroke();
+      // feet
+      ctx.fillStyle = "#f6ba8a"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(-9, -2, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(9, -2, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // waving arms
+      const waveA = Math.sin(t * 0.35) * 6;
+      ctx.strokeStyle = "#f6ba8a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, -14); ctx.lineTo(-16, -20 - waveA * 0.5);
+      ctx.moveTo(8, -14); ctx.lineTo(16, -20 + waveA * 0.5);
+      ctx.stroke();
+      // baby head and hair curl
+      ctx.fillStyle = "#f6ba8a"; ctx.strokeStyle = "#2a1610"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, -28 + babyBob * 0.4, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#2a150b"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, -39 + babyBob * 0.4, 3.5, Math.PI * 0.4, Math.PI * 1.9); ctx.stroke();
+      // eyes, smile, haldi dot
+      ctx.fillStyle = "#1c1008";
+      ctx.beginPath(); ctx.arc(-3.5, -29 + babyBob * 0.4, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(3.5, -29 + babyBob * 0.4, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(-6, -26 + babyBob * 0.4, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath(); ctx.arc(0, -25 + babyBob * 0.4, 3, 0, Math.PI); ctx.fill();
+      // haldi bowl and splashes
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath(); ctx.arc(0, -2, 8, 0, Math.PI); ctx.fill();
+      ctx.fillStyle = "#facc15";
+      for (let d = -1; d <= 1; d++) {
+        const dy = -12 - ((t * 1.4 + (d + 1) * 9) % 24);
+        ctx.beginPath(); ctx.arc(d * 9, dy, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // colour streams from couple
+      ctx.strokeStyle = "#ec4899"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(84, gy - 46 - b1); ctx.quadraticCurveTo(132, gy - 82, 168, gy - 36); ctx.stroke();
+      ctx.strokeStyle = "#22c55e";
+      ctx.beginPath(); ctx.moveTo(CW - 84, gy - 46 - b2); ctx.quadraticCurveTo(CW - 132, gy - 82, CW - 168, gy - 36); ctx.stroke();
+      ctx.setLineDash([]);
 
       // colour splashes
       for (let i = 0; i < 42; i++) {

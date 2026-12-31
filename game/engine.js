@@ -6,31 +6,55 @@
 
   function $(id) { return document.getElementById(id); }
 
-  // saved progress
-  const USED_QUIZ_KEY = "meghaAfzalGame2_usedQuizzes_v1";
+  // shuffled quiz decks (persisted so questions never repeat until the whole category is played)
+  const QUIZ_DECK_KEY = "meghaAfzalGame2_quizDecks_v2";
 
-  function loadUsedQuizzes() {
-    const out = {};
-    try {
-      const raw = localStorage.getItem(USED_QUIZ_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        Object.keys(parsed).forEach(function (k) {
-          if (Array.isArray(parsed[k])) out[k] = new Set(parsed[k]);
-        });
-      }
-    } catch (e) {}
-    return out;
+  function cryptoRandInt(max) {
+    if (window.crypto && window.crypto.getRandomValues && max > 0) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
   }
 
-  function saveUsedQuizzes() {
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = cryptoRandInt(i + 1);
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function loadQuizDecks() {
     try {
-      const obj = {};
-      Object.keys(state.usedQuizzes).forEach(function (k) {
-        obj[k] = Array.from(state.usedQuizzes[k]);
-      });
-      localStorage.setItem(USED_QUIZ_KEY, JSON.stringify(obj));
+      const raw = localStorage.getItem(QUIZ_DECK_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
     } catch (e) {}
+    return {};
+  }
+
+  function saveQuizDecks() {
+    try {
+      localStorage.setItem(QUIZ_DECK_KEY, JSON.stringify(state.quizDecks));
+    } catch (e) {}
+  }
+
+  function questionStem(text) {
+    const t = (text || "").toLowerCase();
+    if (t.indexOf("district?") !== -1) return "district";
+    if (t.indexOf("capital of") === 0) return "capital";
+    if (t.indexOf("currency of") === 0) return "currency";
+    if (t.indexOf("chemical symbol") === 0) return "symbol";
+    if (t.indexOf("sport?") !== -1) return "sport";
+    if (t.indexOf("home city?") !== -1) return "homecity";
+    if (t.indexOf("antidote?") !== -1) return "antidote";
+    return "";
   }
 
   function loadSave() {
@@ -138,7 +162,8 @@
     distSinceVehicle: 0,
     distSinceQuiz: 0,
     obsCount: 0,
-    usedQuizzes: loadUsedQuizzes(),
+    quizDecks: loadQuizDecks(),
+    lastQuizStem: "",
     activeQuiz: null,
     epilogueDone: false
   };
@@ -795,30 +820,53 @@
     }
   }
 
-  // quiz modal
+  // quiz modal (Fisher-Yates shuffled deck + shuffled options + anti-repeat stem check)
   function pickQuiz() {
     let topic = state.quizTopic;
     if (topic === "Non-Medico") {
       const pool = ["Kerala", "Sports", "General Knowledge"];
-      topic = pool[Math.floor(Math.random() * pool.length)];
+      topic = pool[cryptoRandInt(pool.length)];
     } else if (topic === "All") {
       const pool = ["Medico", "Kerala", "Sports", "General Knowledge", "Wedding"];
-      topic = pool[Math.floor(Math.random() * pool.length)];
+      topic = pool[cryptoRandInt(pool.length)];
     }
     const bank = W.QUIZ_BANK[topic] || W.QUIZ_BANK.Kerala;
-    const used = state.usedQuizzes[topic] || (state.usedQuizzes[topic] = new Set());
-    let avail = [];
-    for (let i = 0; i < bank.length; i++) {
-      if (!used.has(i)) avail.push(i);
+    let deck = Array.isArray(state.quizDecks[topic])
+      ? state.quizDecks[topic].filter(function (idx) { return Number.isInteger(idx) && idx >= 0 && idx < bank.length; })
+      : [];
+    if (!deck.length) {
+      deck = [];
+      for (let i = 0; i < bank.length; i++) deck.push(i);
+      shuffleArray(deck);
     }
-    if (!avail.length) {
-      used.clear();
-      for (let i = 0; i < bank.length; i++) avail.push(i);
+    state.quizDecks[topic] = deck;
+
+    // avoid back-to-back questions with the exact same template stem (e.g. two "district?" in a row)
+    let pickPos = deck.length - 1;
+    if (state.lastQuizStem && deck.length > 1) {
+      for (let k = deck.length - 1; k >= Math.max(0, deck.length - 12); k--) {
+        const cand = bank[deck[k]];
+        if (cand && questionStem(cand.q) !== state.lastQuizStem) {
+          pickPos = k;
+          break;
+        }
+      }
     }
-    const pickIdx = avail[Math.floor(Math.random() * avail.length)];
-    used.add(pickIdx);
-    saveUsedQuizzes();
-    return { topic: topic, q: bank[pickIdx] };
+    const qIdx = deck.splice(pickPos, 1)[0];
+    saveQuizDecks();
+
+    const rawQ = bank[qIdx] || bank[0];
+    state.lastQuizStem = questionStem(rawQ.q);
+
+    // shuffle answer option positions so the correct answer is evenly spread across A/B/C/D
+    const tagged = rawQ.o.map(function (text, idx) { return { text: text, ok: idx === rawQ.a }; });
+    shuffleArray(tagged);
+    const shuffledQ = {
+      q: rawQ.q,
+      o: tagged.map(function (item) { return item.text; }),
+      a: tagged.findIndex(function (item) { return item.ok; })
+    };
+    return { topic: topic, q: shuffledQ };
   }
 
   function openQuiz() {
@@ -898,10 +946,10 @@
     const CW = W.DIMS.W;
     const r = Math.random();
     let type = "hole";
-    if (r < 0.28) type = "hole";
-    else if (r < 0.50) type = "sign";
-    else if (r < 0.68) type = "light";
-    else if (r < 0.85) type = "cow";
+    if (r < 0.24) type = "hole";
+    else if (r < 0.48) type = "sign";
+    else if (r < 0.66) type = "light";
+    else if (r < 0.84) type = "cow";
     else type = "rain";
 
     state.obsCount++;
@@ -1087,17 +1135,17 @@
       state.distSinceVehicle += eff * dt;
       state.distSinceQuiz += eff * dt;
 
-      const minGap = Math.max(330, eff * 72) - state.level * 8;
+      const minGap = Math.max(295, eff * 64) - state.level * 9;
       if (state.distSinceObs >= minGap) {
-        state.distSinceObs = -Math.random() * 110;
+        state.distSinceObs = -Math.random() * 90;
         spawnObstacleAndArc();
       }
-      if (state.distSinceVehicle >= 1080) {
+      if (state.distSinceVehicle >= 1140) {
         state.distSinceVehicle = -Math.random() * 220;
         spawnVehicle();
       }
-      if (state.distSinceQuiz >= 940) {
-        state.distSinceQuiz = -Math.random() * 190;
+      if (state.distSinceQuiz >= 920) {
+        state.distSinceQuiz = -Math.random() * 180;
         spawnQuizPickup();
       }
     }
@@ -1209,7 +1257,7 @@
             floatText(state.pxPos, G - state.py - 92, "SHIELD SAVED!", "#0284c7");
           } else {
             const cfg = W.OBSTACLES[o.type];
-            state.invuln = 72;
+            state.invuln = 62;
             state.hitType = o.type;
             state.hitTimer = 34;
             state.shake = 12;
